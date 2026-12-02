@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Bac à sable Flexbox</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --bleu: #3748A0;
+            --bleu-fonce: #1E2D78;
+            --bleu-clair: #EEF1FB;
+            --orange: #B86E18;
+            --orange-clair: #FFF4EC;
+            --vert: #1E7E64;
+            --vert-clair: #EAFAF1;
+            --rouge: #C0392B;
+            --rouge-clair: #FDEDEC;
+            --texte: #1A1A2E;
+            --gris: #5A6072;
+            --trait: #D5D9E6;
+            --code: Consolas, "Courier New", monospace;
+        }
+
+        body {
+            margin: 0;
+            background-color: #F7F8FC;
+            color: var(--texte);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        button { font: inherit; cursor: pointer; }
+        button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #F0B45A; outline-offset: 1px; }
+        code { font-family: var(--code); background-color: var(--bleu-clair); color: var(--bleu-fonce); padding: 1px 6px; border-radius: 4px; font-size: 0.95em; }
+        [hidden] { display: none !important; }
+
+        /* En-tête */
+        .haut {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background-color: var(--bleu-fonce);
+            color: white;
+            padding: 14px 24px;
+        }
+        .haut h1 { margin: 0; font-size: 22px; }
+        .onglets { display: flex; gap: 8px; }
+        .onglets button {
+            background-color: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 5px 18px;
+            font-weight: 600;
+        }
+        .onglets button[aria-selected="true"] { background-color: white; color: var(--bleu-fonce); border-color: white; }
+
+        /* Deux colonnes : les réglages à gauche, la scène à droite */
+        .page {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 28px;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .gauche { flex: 1; min-width: 320px; }
+        .droite { flex: 1.35; min-width: 340px; }
+        h2 { margin: 0 0 8px; font-size: 22px; color: var(--bleu); }
+
+        /* Réglages du mode Explorer */
+        #reglages, #reglages-boites { display: flex; flex-wrap: wrap; column-gap: 36px; }
+        [data-prop="justify-content"], [data-prop="align-items"], [data-prop="flex"] { flex-basis: 100%; }
+        .reglage { margin: 0 0 12px; border: none; padding: 0; min-width: 0; }
+        .reglage legend, .reglage .nom { font-family: var(--code); font-weight: 700; color: var(--bleu-fonce); padding: 0; margin-bottom: 4px; }
+        .choix { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .choix button {
+            background-color: white;
+            color: var(--texte);
+            border: 2px solid var(--trait);
+            border-radius: 8px;
+            padding: 3px 11px;
+            font-family: var(--code);
+            font-size: 14px;
+        }
+        .choix button:hover { border-color: var(--bleu); }
+        .choix button[aria-pressed="true"] { background-color: var(--bleu); border-color: var(--bleu); color: white; }
+        .choix input[type="range"] { flex: 1; max-width: 280px; accent-color: var(--bleu); }
+        .inactif { opacity: 0.4; pointer-events: none; }
+        .sous-titre { margin: 18px 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--trait); font-weight: 700; }
+
+        /* La scène */
+        .scene { position: relative; padding: 34px 0 0 34px; }
+        .cadre { position: relative; border-radius: 10px; background-color: white; }
+        .conteneur {
+            position: relative;
+            height: 340px;
+            border: 2px dashed var(--bleu);
+            border-radius: 10px;
+            padding: 14px;
+            z-index: 1;
+        }
+        #conteneur-explorer { height: auto; min-height: 340px; }
+        .cible {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            border-color: transparent;
+        }
+        .boite {
+            min-width: 64px;
+            min-height: 52px;
+            border-radius: 8px;
+            background-color: var(--bleu);
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            line-height: 52px;
+            text-align: center;
+            padding: 0 10px;
+            white-space: nowrap;
+        }
+        .boite:nth-child(even) { background-color: #5566C4; }
+        .fixe .boite { width: 92px; height: 60px; line-height: 60px; min-width: 0; padding: 0; }
+        .fixe.tiers .boite { width: 30%; }
+        .boite.vedette, .boite.vedette:nth-child(even) { background-color: var(--orange); }
+        .cible .boite, .cible .boite:nth-child(even) {
+            background-color: rgba(184, 110, 24, 0.1);
+            color: transparent;
+            outline: 3px dashed var(--orange);
+            outline-offset: -1px;
+        }
+        .legende { margin: 8px 0 0; color: var(--gris); font-size: 14px; }
+        .legende span { display: inline-block; width: 26px; height: 14px; border: 2px dashed var(--orange); border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
+
+        /* Les deux axes */
+        .axe { position: absolute; display: flex; align-items: center; font-weight: 700; font-size: 14px; }
+        .axe::after { content: ""; border: 7px solid transparent; }
+        .axe-h { top: -30px; left: 0; right: 0; }
+        .axe-h span { white-space: nowrap; padding-right: 10px; }
+        .axe-h i { flex: 1; height: 3px; background-color: currentColor; }
+        .axe-h::after { border-left: 11px solid currentColor; border-right: none; }
+        .axe-v { top: 0; bottom: 0; left: -32px; flex-direction: column; width: 24px; }
+        .axe-v span { writing-mode: vertical-rl; white-space: nowrap; padding-bottom: 10px; line-height: 1.2; }
+        .axe-v i { flex: 1; width: 3px; background-color: currentColor; }
+        .axe-v::after { border-top: 11px solid currentColor; border-bottom: none; }
+        .principal { color: var(--bleu); }
+        .secondaire { color: var(--orange); }
+
+        /* Le code */
+        .code {
+            margin: 16px 0 0;
+            background-color: white;
+            border: 2px solid var(--trait);
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-family: var(--code);
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .editeur { white-space: normal; }
+        .editeur > div { white-space: pre; }
+        .sel { color: #800000; }
+        .prop { color: #C50000; }
+        .val { color: #0451A5; }
+        .code textarea {
+            display: block;
+            width: calc(100% - 4ch);
+            margin: 2px 0 2px 4ch;
+            border: 2px solid var(--orange);
+            border-radius: 6px;
+            background-color: var(--orange-clair);
+            color: var(--texte);
+            font: inherit;
+            padding: 4px 8px;
+            resize: none;
+            white-space: pre;
+        }
+
+        /* Les défis */
+        .pastilles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+        .pastilles button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--trait);
+            background-color: white;
+            color: var(--gris);
+            font-weight: 700;
+            padding: 0;
+        }
+        .pastilles button.fait { background-color: var(--vert); border-color: var(--vert); color: white; }
+        .pastilles button[aria-current="step"] { outline: 3px solid var(--orange); outline-offset: 2px; }
+        .consigne { margin: 0; font-size: 18px; }
+        .messages { min-height: 54px; margin: 14px 0; }
+        .messages p { margin: 0 0 8px; border-left: 5px solid; border-radius: 6px; padding: 8px 14px; }
+        .erreur { background-color: var(--rouge-clair); border-color: var(--rouge) !important; }
+        .info { background-color: var(--bleu-clair); border-color: var(--bleu) !important; }
+        .reussi { background-color: var(--vert-clair); border-color: var(--vert) !important; font-weight: 700; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .actions button { border-radius: 8px; padding: 8px 18px; border: 2px solid var(--bleu); background-color: white; color: var(--bleu); font-weight: 600; }
+        .actions .suivant { background-color: var(--vert); border-color: var(--vert); color: white; }
+        .actions button:disabled { background-color: #E3E6EE; border-color: #E3E6EE; color: #8A90A0; cursor: not-allowed; }
+
+        /* Le bilan */
+        .bilan { max-width: 760px; margin: 24px auto; padding: 24px 32px; background-color: white; border: 3px solid var(--vert); border-radius: 14px; }
+        .bilan h2 { color: var(--vert); font-size: 28px; }
+        .bilan ol { columns: 2; margin: 16px 0; padding-left: 0; list-style: none; }
+        .bilan li { padding: 4px 0; break-inside: avoid; }
+        .bilan li::before { content: "✓"; color: var(--vert); font-weight: 700; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <header class="haut">
+        <h1>Bac à sable Flexbox</h1>
+        <div class="onglets" role="tablist" aria-label="Mode">
+            <button type="button" role="tab" id="onglet-explorer" aria-controls="explorer" aria-selected="true">Explorer</button>
+            <button type="button" role="tab" id="onglet-defis" aria-controls="defis" aria-selected="false">Défis <span id="compteur"></span></button>
+        </div>
+    </header>
+
+    <!-- Mode Explorer : on clique, on observe -->
+    <main>
+    <section id="explorer" class="page" role="tabpanel" aria-labelledby="onglet-explorer">
+        <div class="gauche">
+            <h2>Sur le conteneur</h2>
+            <div id="reglages"></div>
+            <p class="sous-titre">Sur les boîtes</p>
+            <div id="reglages-boites"></div>
+        </div>
+        <div class="droite">
+            <div class="scene" id="scene-explorer">
+                <div class="cadre">
+                    <div class="axe axe-h"><span></span><i></i></div>
+                    <div class="axe axe-v"><span></span><i></i></div>
+                    <div class="conteneur" id="conteneur-explorer"></div>
+                </div>
+            </div>
+            <div class="code" id="code-explorer" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <!-- Mode Défis : on écrit le CSS -->
+    <section id="defis" class="page" role="tabpanel" aria-labelledby="onglet-defis" hidden>
+        <div class="gauche">
+            <ol class="pastilles" id="pastilles" aria-label="Les défis"></ol>
+            <h2 id="titre-defi">Défi 1</h2>
+            <p class="consigne" id="consigne"></p>
+            <div class="code editeur">
+                <div id="code-avant"></div><textarea id="saisie" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Votre code CSS"></textarea><div>}</div>
+            </div>
+            <div class="messages" id="messages" aria-live="polite"></div>
+            <div class="actions">
+                <button type="button" id="bouton-indice">Un indice</button>
+                <button type="button" id="bouton-suivant" class="suivant" disabled>Défi suivant</button>
+            </div>
+        </div>
+        <div class="droite">
+            <div class="cadre" id="cadre-defi">
+                <div class="conteneur" id="conteneur-defi"></div>
+                <div class="conteneur cible" id="cible-defi" aria-hidden="true"></div>
+            </div>
+            <p class="legende"><span></span> La place à atteindre, pour chaque boîte.</p>
+        </div>
+    </section>
+
+    <!-- Le bilan des défis -->
+    <section id="bilan" class="bilan" hidden>
+        <h2>10 défis réussis sur 10</h2>
+        <p id="date-bilan"></p>
+        <ol id="liste-bilan"></ol>
+        <div class="actions">
+            <button type="button" id="bouton-revoir">Revoir les défis</button>
+            <button type="button" id="bouton-zero">Tout recommencer</button>
+        </div>
+    </section>
+    </main>
+
+    <script>
+        'use strict';
+        const $ = id => document.getElementById(id);
+        const echappe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const ligneCss = (prop, valeur) => `    <span class="prop">${prop}</span>: <span class="val">${echappe(valeur)}</span>;`;
+
+        // Chaque boîte est une <div class="boite boite-N">
+        function remplir(conteneur, boites) {
+            conteneur.innerHTML = boites.map((texte, i) => `<div class="boite boite-${i + 1}">${texte}</div>`).join('');
+        }
+
+        /* ==========================================
+           Mode Explorer
+           ========================================== */
+
+        const REGLAGES = [
+            { prop: 'display', valeurs: ['block', 'flex'], defaut: 'flex' },
+            { prop: 'flex-direction', valeurs: ['row', 'column'], defaut: 'row' },
+            { prop: 'justify-content', valeurs: ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly'], defaut: 'flex-start' },
+            { prop: 'align-items', valeurs: ['stretch', 'flex-start', 'center', 'flex-end'], defaut: 'stretch' },
+            { prop: 'gap', valeurs: ['0', '10px', '30px'], defaut: '0' },
+            { prop: 'flex-wrap', valeurs: ['nowrap', 'wrap'], defaut: 'nowrap' },
+        ];
+        const REGLAGES_BOITES = [
+            { texte: 'taille normale', regles: [] },
+            { texte: 'flex: 1 pour toutes', regles: [['.boite', '1']] },
+            { texte: 'flex: 1 pour la boîte 2', regles: [['.boite-2', '1']] },
+            { texte: 'flex: 2 pour la boîte 2, 1 pour les autres', regles: [['.boite', '1'], ['.boite-2', '2']] },
+        ];
+        const etat = { nombre: 3, largeur: 100, boites: 0 };
+        REGLAGES.forEach(r => { etat[r.prop] = r.defaut; });
+
+        function groupe(nom, boutons) {
+            const bloc = document.createElement('fieldset');
+            bloc.className = 'reglage';
+            bloc.innerHTML = `<legend>${nom}</legend><div class="choix"></div>`;
+            const choix = bloc.querySelector('.choix');
+            boutons.forEach(b => {
+                const bouton = document.createElement('button');
+                bouton.type = 'button';
+                bouton.textContent = b.texte;
+                bouton.addEventListener('click', () => { b.action(); dessiner(); });
+                bouton.actif = b.actif;
+                choix.append(bouton);
+            });
+            return bloc;
+        }
+
+        REGLAGES.forEach(r => {
+            const bloc = groupe(r.prop, r.valeurs.map(v => ({
+                texte: v, action: () => { etat[r.prop] = v; }, actif: () => etat[r.prop] === v,
+            })));
+            bloc.dataset.prop = r.prop;
+            $('reglages').append(bloc);
+        });
+        const blocFlex = groupe('flex', REGLAGES_BOITES.map((r, i) => ({
+            texte: r.texte, action: () => { etat.boites = i; }, actif: () => etat.boites === i,
+        })));
+        blocFlex.dataset.prop = 'flex';
+        $('reglages-boites').append(blocFlex);
+        $('reglages-boites').append(groupe('Nombre de boîtes', [
+            { texte: '−', action: () => { etat.nombre = Math.max(1, etat.nombre - 1); } },
+            { texte: '+', action: () => { etat.nombre = Math.min(10, etat.nombre + 1); } },
+        ]));
+        const blocLargeur = document.createElement('div');
+        blocLargeur.className = 'reglage';
+        blocLargeur.innerHTML = '<label class="nom" for="largeur">Largeur du conteneur</label><div class="choix"><input type="range" id="largeur" min="40" max="100" value="100"></div>';
+        $('reglages-boites').append(blocLargeur);
+        $('largeur').addEventListener('input', e => { etat.largeur = Number(e.target.value); dessiner(); });
+
+        function dessiner() {
+            const conteneur = $('conteneur-explorer');
+            const flex = etat.display === 'flex';
+            if (conteneur.children.length !== etat.nombre) {
+                remplir(conteneur, Array.from({ length: etat.nombre }, (_, i) => i + 1));
+            }
+            conteneur.style.cssText = REGLAGES.map(r => `${r.prop}: ${etat[r.prop]}`).join(';');
+            conteneur.parentElement.style.width = etat.largeur + '%';
+
+            const regles = flex ? REGLAGES_BOITES[etat.boites].regles : [];
+            [...conteneur.children].forEach((boite, i) => {
+                boite.style.flex = '';
+                // Des hauteurs différentes, pour bien voir l'effet de align-items
+                boite.style.minHeight = [52, 96, 70][i % 3] + 'px';
+                regles.forEach(([selecteur, valeur]) => { if (boite.matches(selecteur)) boite.style.flex = valeur; });
+                boite.classList.toggle('vedette', regles.some(([s]) => s === '.boite-2') && i === 1);
+            });
+
+            // Les réglages Flexbox n'ont aucun effet sur un conteneur en bloc
+            document.querySelectorAll('[data-prop]').forEach(bloc => {
+                bloc.classList.toggle('inactif', !flex && bloc.dataset.prop !== 'display');
+            });
+            document.querySelectorAll('#explorer .choix button').forEach(bouton => {
+                if (bouton.actif) bouton.setAttribute('aria-pressed', bouton.actif());
+            });
+
+            // Les axes
+            const ligne = etat['flex-direction'] === 'row';
+            const [h, v] = [document.querySelector('.axe-h'), document.querySelector('.axe-v')];
+            [[h, ligne], [v, !ligne]].forEach(([axe, principal]) => {
+                axe.hidden = !flex;
+                axe.classList.toggle('principal', principal);
+                axe.classList.toggle('secondaire', !principal);
+                axe.querySelector('span').textContent = principal ? 'Axe principal : justify-content' : 'Axe secondaire : align-items';
+            });
+
+            // Le code : seulement les lignes qui changent quelque chose
+            const lignes = REGLAGES.filter(r => r.prop === 'display' || (flex && etat[r.prop] !== r.defaut));
+            let code = `<span class="sel">.conteneur</span> {\n${lignes.map(r => ligneCss(r.prop, etat[r.prop])).join('\n')}\n}`;
+            regles.forEach(([selecteur, valeur]) => {
+                code += `\n\n<span class="sel">${selecteur}</span> {\n${ligneCss('flex', valeur)}\n}`;
+            });
+            $('code-explorer').innerHTML = code;
+        }
+
+        /* ==========================================
+           Mode Défis
+           ========================================== */
+
+        const DEFIS = [
+            {
+                titre: 'Côte à côte',
+                consigne: 'Les trois boîtes sont des blocs : elles s\'empilent. Placez-les <strong>côte à côte</strong>.',
+                indice: 'Une seule ligne suffit, sur le conteneur : <code>display: …;</code>',
+                boites: [1, 2, 3], donne: [], solution: [['display', 'flex']],
+            },
+            {
+                titre: 'Au centre',
+                consigne: 'Placez les trois boîtes <strong>au centre</strong> de la ligne.',
+                indice: 'Les boîtes sont en ligne. Pour les répartir sur l\'axe principal : <code>justify-content</code>.',
+                boites: [1, 2, 3], donne: [['display', 'flex']], solution: [['justify-content', 'center']],
+            },
+            {
+                titre: 'Chacun son côté',
+                consigne: 'Comme dans l\'en-tête d\'un site : le logo <strong>à gauche</strong>, le menu <strong>à droite</strong>.',
+                indice: 'Tout l\'espace libre va <strong>entre</strong> (<em>between</em>) les deux boîtes.',
+                boites: ['Logo', 'Menu'], donne: [['display', 'flex']], solution: [['justify-content', 'space-between']],
+            },
+            {
+                titre: 'De l\'air !',
+                consigne: 'Laissez <strong>30 pixels</strong> entre les boîtes.',
+                indice: 'L\'espace entre les éléments d\'un conteneur flex, c\'est <code>gap</code>.',
+                boites: [1, 2, 3], donne: [['display', 'flex']], solution: [['gap', '30px']],
+            },
+            {
+                titre: 'À mi-hauteur',
+                consigne: 'Placez les boîtes <strong>à mi-hauteur</strong> du conteneur.',
+                indice: 'La hauteur, pour une ligne, c\'est l\'axe <strong>secondaire</strong> : <code>align-items</code>.',
+                boites: [1, 2, 3], donne: [['display', 'flex'], ['gap', '12px']], solution: [['align-items', 'center']],
+            },
+            {
+                titre: 'En plein centre',
+                consigne: 'Placez la boîte <strong>exactement au centre</strong>, en largeur et en hauteur.',
+                indice: 'Il faut deux lignes : une pour chaque axe.',
+                boites: ['★'], donne: [['display', 'flex']], solution: [['justify-content', 'center'], ['align-items', 'center']],
+            },
+            {
+                titre: 'En colonne',
+                consigne: 'Le conteneur est en flex. Placez pourtant les boîtes <strong>les unes sous les autres</strong>.',
+                indice: 'Changez le sens de l\'axe principal : <code>flex-direction</code>.',
+                boites: [1, 2, 3], donne: [['display', 'flex'], ['gap', '12px']], solution: [['flex-direction', 'column']],
+            },
+            {
+                titre: 'Une colonne au milieu',
+                consigne: 'Les boîtes sont en colonne. Placez la colonne <strong>au milieu de la largeur</strong>.',
+                indice: 'En colonne, les axes ont tourné : la largeur est devenue l\'axe <strong>secondaire</strong>.',
+                boites: [1, 2, 3], donne: [['display', 'flex'], ['flex-direction', 'column'], ['gap', '12px']], solution: [['align-items', 'center']],
+            },
+            {
+                titre: 'À la ligne',
+                consigne: 'Les cinq boîtes sont trop serrées. Laissez celles qui ne tiennent pas <strong>passer à la ligne</strong>.',
+                indice: '<em>Wrap</em> veut dire « passer à la ligne » : <code>flex-wrap</code>.',
+                boites: [1, 2, 3, 4, 5], tiers: true, donne: [['display', 'flex'], ['gap', '12px']], solution: [['flex-wrap', 'wrap']],
+            },
+            {
+                titre: 'Toute la place',
+                consigne: 'La boîte 2 doit prendre <strong>toute la place libre</strong>. Attention, on écrit cette fois la règle de la boîte.',
+                indice: 'Sur un élément, <code>flex</code> donne le nombre de parts de l\'espace libre. Une seule part suffit.',
+                boites: [1, 2, 3], vedette: 2, donne: [['display', 'flex'], ['gap', '12px']], cible: '.boite-2', solution: [['flex', '1']],
+            },
+        ];
+
+        // Les propriétés acceptées, avec leurs valeurs les plus courantes (pour proposer une correction)
+        const CONNUES = {
+            'display': ['flex', 'block'],
+            'flex-direction': ['row', 'column', 'row-reverse', 'column-reverse'],
+            'justify-content': ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly'],
+            'align-items': ['stretch', 'flex-start', 'center', 'flex-end'],
+            'gap': [],
+            'flex-wrap': ['nowrap', 'wrap'],
+            'flex': [],
+            'flex-grow': [],
+            'align-self': ['stretch', 'flex-start', 'center', 'flex-end'],
+            'order': [],
+        };
+
+        const CLE = 'bac-a-sable-flexbox';
+        let sauvegarde = { faits: [], codes: {}, date: '' };
+        try {
+            const lu = JSON.parse(localStorage.getItem(CLE));
+            if (lu && Array.isArray(lu.faits) && lu.codes) sauvegarde = lu;
+        } catch (e) { /* navigation privée : la progression n'est pas gardée */ }
+        const enregistrer = () => { try { localStorage.setItem(CLE, JSON.stringify(sauvegarde)); } catch (e) { /* idem */ } };
+        let courant = Math.max(0, DEFIS.findIndex((_, i) => !sauvegarde.faits.includes(i)));
+
+        // Distance de Levenshtein : nombre de lettres à changer pour passer d'un mot à l'autre
+        function distance(a, b) {
+            let avant = Array.from({ length: b.length + 1 }, (_, i) => i);
+            for (let i = 1; i <= a.length; i++) {
+                const ligne = [i];
+                for (let j = 1; j <= b.length; j++) {
+                    ligne[j] = Math.min(avant[j] + 1, ligne[j - 1] + 1, avant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                }
+                avant = ligne;
+            }
+            return avant[b.length];
+        }
+        function proche(mot, liste) {
+            const suite = mot.length >= 3 && liste.find(m => m.startsWith(mot));
+            if (suite) return ` Vouliez-vous écrire <code>${suite}</code> ?`;
+            const [meilleur] = liste.map(m => [m, distance(mot, m)]).sort((x, y) => x[1] - y[1]);
+            return meilleur && meilleur[1] <= 4 ? ` Vouliez-vous écrire <code>${meilleur[0]}</code> ?` : '';
+        }
+
+        // Lit le code de l'élève : renvoie les déclarations valides et les erreurs, en français
+        function analyser(texte) {
+            const declarations = [], erreurs = [];
+            texte.split('\n').forEach((brut, n) => {
+                const ligne = brut.trim();
+                if (!ligne) return;
+                const ou = texte.trim().includes('\n') ? `Ligne ${n + 1} : ` : '';
+                if (/[{}]/.test(ligne)) { erreurs.push(`${ou}les accolades sont déjà là, écrivez seulement <code>propriété: valeur;</code>`); return; }
+                if (!ligne.endsWith(';')) erreurs.push(`${ou}il manque le point-virgule à la fin.`);
+                ligne.split(';').map(m => m.trim()).filter(Boolean).forEach(morceau => {
+                    const m = morceau.match(/^([a-z-]+)\s*:\s*(.+)$/i);
+                    if (!m) { erreurs.push(`${ou}on écrit <code>propriété: valeur;</code>, avec deux-points au milieu.`); return; }
+                    const [, prop, valeur] = [m[0], m[1].toLowerCase(), m[2].trim()];
+                    if (!(prop in CONNUES)) {
+                        erreurs.push(CSS.supports(prop, 'initial')
+                            ? `${ou}<code>${echappe(prop)}</code> existe, mais ces défis se résolvent seulement avec Flexbox.`
+                            : `${ou}la propriété <code>${echappe(prop)}</code> n'existe pas.${proche(prop, Object.keys(CONNUES))}`);
+                    } else if (!CSS.supports(prop, valeur)) {
+                        erreurs.push(/^[1-9]\d*$/.test(valeur) && prop === 'gap'
+                            ? `${ou}il manque l'unité : <code>${valeur}px</code>.`
+                            : `${ou}<code>${echappe(valeur)}</code> n'est pas une valeur de <code>${prop}</code>.${proche(valeur, CONNUES[prop])}`);
+                    } else {
+                        declarations.push([prop, valeur]);
+                    }
+                });
+            });
+            return { declarations, erreurs: erreurs.map(e => e.replace(/^[a-zà-ÿ]/, c => c.toUpperCase())) };
+        }
+
+        const enStyle = declarations => declarations.map(([p, v]) => `${p}: ${v}`).join(';');
+
+        function appliquer(conteneur, defi, declarations) {
+            const surBoite = Boolean(defi.cible);
+            conteneur.style.cssText = enStyle(defi.donne) + (surBoite ? '' : ';' + enStyle(declarations));
+            if (surBoite) conteneur.querySelector(defi.cible).style.cssText = enStyle(declarations);
+        }
+
+        // Réussi si chaque boîte est exactement à la place de son modèle (à 1 pixel près)
+        function auBonEndroit() {
+            const boites = [...$('conteneur-defi').children], modeles = [...$('cible-defi').children];
+            return boites.every((boite, i) => {
+                const a = boite.getBoundingClientRect(), b = modeles[i].getBoundingClientRect();
+                return ['left', 'top', 'width', 'height'].every(c => Math.abs(a[c] - b[c]) <= 1);
+            });
+        }
+
+        function verifier(defi, texte) {
+            const { declarations, erreurs } = analyser(texte);
+            appliquer($('conteneur-defi'), defi, declarations);
+            return { erreurs, reussi: !erreurs.length && declarations.length > 0 && auBonEndroit() };
+        }
+
+        function majCompteur() {
+            $('compteur').textContent = `${sauvegarde.faits.length}/${DEFIS.length}`;
+            $('pastilles').innerHTML = DEFIS.map((d, i) => `<li><button type="button" data-n="${i}" title="${echappe(d.titre)}" class="${sauvegarde.faits.includes(i) ? 'fait' : ''}"${i === courant ? ' aria-current="step"' : ''}>${i + 1}</button></li>`).join('');
+        }
+
+        function afficherResultat() {
+            const defi = DEFIS[courant];
+            const { erreurs, reussi } = verifier(defi, $('saisie').value);
+            let html = erreurs.slice(0, 2).map(e => `<p class="erreur">${e}</p>`).join('');
+            if (reussi) html = '<p class="reussi">Réussi ! Chaque boîte est à sa place.</p>';
+            $('messages').innerHTML = html;
+            sauvegarde.codes[courant] = $('saisie').value;
+            if (reussi && !sauvegarde.faits.includes(courant)) {
+                sauvegarde.faits.push(courant);
+                if (sauvegarde.faits.length === DEFIS.length) {
+                    sauvegarde.date = new Date().toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+                }
+            }
+            enregistrer();
+            majCompteur();
+            const tousFaits = sauvegarde.faits.length === DEFIS.length;
+            $('bouton-suivant').disabled = !reussi;
+            $('bouton-suivant').textContent = tousFaits ? 'Voir le bilan' : 'Défi suivant';
+        }
+
+        function ouvrirDefi(n) {
+            courant = n;
+            const defi = DEFIS[n];
+            $('titre-defi').textContent = `Défi ${n + 1} - ${defi.titre}`;
+            $('consigne').innerHTML = defi.consigne;
+            const donne = defi.donne.map(([p, v]) => ligneCss(p, v)).join('\n');
+            $('code-avant').innerHTML = `<span class="sel">.conteneur</span> {${donne ? '\n' + donne : ''}`
+                + (defi.cible ? `\n}\n\n<span class="sel">${defi.cible}</span> {` : '');
+            $('saisie').rows = defi.solution.length;
+            $('saisie').value = sauvegarde.codes[n] || '';
+            for (const id of ['conteneur-defi', 'cible-defi']) {
+                const c = $(id);
+                c.classList.add('fixe');
+                c.classList.toggle('tiers', Boolean(defi.tiers));
+                remplir(c, defi.boites);
+            }
+            if (defi.vedette) $('conteneur-defi').children[defi.vedette - 1].classList.add('vedette');
+            appliquer($('cible-defi'), defi, defi.solution);
+            afficherResultat();
+        }
+
+        function afficher(vue) {
+            $('explorer').hidden = vue !== 'explorer';
+            $('defis').hidden = vue !== 'defis';
+            $('bilan').hidden = vue !== 'bilan';
+            $('onglet-explorer').setAttribute('aria-selected', vue === 'explorer');
+            $('onglet-defis').setAttribute('aria-selected', vue !== 'explorer');
+            if (vue === 'defis') ouvrirDefi(courant);
+            if (vue === 'bilan') {
+                $('date-bilan').textContent = sauvegarde.date ? `Dernier défi réussi le ${sauvegarde.date}.` : '';
+                $('liste-bilan').innerHTML = DEFIS.map((d, i) => `<li>${i + 1}. ${echappe(d.titre)}</li>`).join('');
+            }
+        }
+
+        $('onglet-explorer').addEventListener('click', () => afficher('explorer'));
+        $('onglet-defis').addEventListener('click', () => afficher(sauvegarde.faits.length === DEFIS.length ? 'bilan' : 'defis'));
+        $('saisie').addEventListener('input', afficherResultat);
+        $('pastilles').addEventListener('click', e => { if (e.target.dataset.n) ouvrirDefi(Number(e.target.dataset.n)); });
+        $('bouton-indice').addEventListener('click', () => {
+            if (!$('messages').querySelector('.info')) $('messages').insertAdjacentHTML('beforeend', `<p class="info">${DEFIS[courant].indice}</p>`);
+        });
+        $('bouton-suivant').addEventListener('click', () => {
+            if (sauvegarde.faits.length === DEFIS.length) { afficher('bilan'); return; }
+            // Le prochain défi pas encore réussi, en repartant du début si besoin
+            const suite = DEFIS.map((_, i) => (courant + 1 + i) % DEFIS.length).find(i => !sauvegarde.faits.includes(i));
+            ouvrirDefi(suite);
+            $('saisie').focus();
+        });
+        $('bouton-revoir').addEventListener('click', () => { courant = 0; afficher('defis'); });
+        $('bouton-zero').addEventListener('click', () => {
+            sauvegarde = { faits: [], codes: {}, date: '' };
+            enregistrer();
+            courant = 0;
+            afficher('defis');
+        });
+        window.addEventListener('resize', () => { if (!$('defis').hidden) afficherResultat(); });
+
+        dessiner();
+        majCompteur();
+        if (location.hash === '#defis') afficher(sauvegarde.faits.length === DEFIS.length ? 'bilan' : 'defis');
+    </script>
+</body>
+</html>
