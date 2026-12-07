@@ -16,7 +16,7 @@ Les travaux pratiques de cette section couvrent le développement web, des pages
       <li><a href="/tp/html/4-tableaux">4 - Les tableaux</a></li>
       <li><a href="/tp/html/5-premiers-pas-css">5 - Premiers pas en CSS</a></li>
       <li><a href="/tp/html/6-modele-de-boite">6 - Le modèle de boîte</a></li>
-      <li><a href="/tp/html/7-flexbox.md">7 - Mise en page avec Flexbox</a></li>
+      <li><a href="/tp/html/7-flexbox">7 - Mise en page avec Flexbox</a></li>
       <li class="tp-soon">8 - Mise en page d'une page complète</li>
       <li class="tp-soon">9 - Responsive design</li>
       <li class="tp-soon">10 - Finitions CSS</li>
