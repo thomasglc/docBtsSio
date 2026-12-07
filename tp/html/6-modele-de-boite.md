@@ -25,7 +25,7 @@ Ce TP se déroule **individuellement**, dans votre dossier `mediatheque` du TP 5
 | **Le modèle de boîte** | Chaque élément est une boîte : contenu, `padding`, `border` et `margin` |
 | **L'inspecteur** | Voir les boîtes d'une page et mesurer leurs espaces |
 | **Les dimensions** | `width`, `max-width` et `box-sizing` |
-| **Bloc ou en ligne** | La propriété `display` |
+| **Bloc ou en ligne** | Deux sortes de boîtes, et la propriété `display` pour passer de l'une à l'autre |
 
 Aujourd'hui, presque tout se passe dans `style.css` : le HTML ne reçoit qu'une classe.
 
@@ -153,14 +153,55 @@ La section mesure **au plus** 800 pixels : dans une fenêtre étroite, elle rét
 
 ![Les infos pratiques : les horaires et les tarifs, chacun dans un cadre blanc à fine bordure grise](/tp/html/tp6-sections.png)
 
-### Tâche 3.4 - Un lien en forme de bouton
+---
 
-Il existe deux grandes sortes de boîtes :
+## Mission 4 - En bloc ou en ligne
+
+Il existe deux sortes de boîtes :
 
 | | En **bloc** | En **ligne** |
 |---|---|---|
-| Place | Commence sur une nouvelle ligne et prend **toute la largeur** | Reste dans la ligne et prend **la place de son contenu** |
-| Exemples | `<p>`, `<h1>`, `<section>`, `<article>`, `<ul>`, `<div>` | `<a>`, `<strong>`, `<em>`, `<span>`, `<img>` |
+| Place | Commence sur une nouvelle ligne et prend **toute la largeur** | Reste dans la ligne, comme un mot, et prend **la place de son contenu** |
+| Exemples | `<p>`, `<h1>`, `<h2>`, `<li>`, `<section>`, `<article>` | `<a>`, `<strong>`, `<em>`, `<span>`, `<img>` |
+
+### Tâche 4.1 - Voir les deux sortes de boîtes
+
+À la fin de `style.css`, ajoutez cette **règle de test**, puis actualisez l'agenda :
+
+```css
+h1, h2, p, li {
+    background-color: lightblue;
+}
+
+a, strong, em {
+    background-color: yellow;
+}
+```
+
+![L'agenda avec la règle de test : des bandes bleues sur toute la largeur, et du jaune seulement derrière certains mots](/tp/html/tp6-revelateur.png)
+
+Les boîtes **en bloc**, en bleu, prennent toute la largeur. Les boîtes **en ligne**, en jaune, ne couvrent que leur texte. Regardez le menu : chaque `<li>` est une bande bleue, et le lien `<a>` qu'il contient n'est qu'un mot jaune.
+
+### Tâche 4.2 - Changer de sorte avec display
+
+La propriété `display` change la sorte d'une boîte : `display: block;` la met **en bloc**, `display: inline;` la met **en ligne**.
+
+Gardez la règle de test. Essayez ces règles **une par une** : ajoutez-la à la fin de `style.css`, actualisez l'agenda, observez, puis **supprimez-la** avant de passer à la suivante.
+
+| Règle à essayer | La boîte passe… | Ce que vous devez voir |
+|---|---|---|
+| `strong { display: block; }` | **en bloc** | Chaque texte en gras passe sur **sa propre ligne**, et son fond jaune prend **toute la largeur** |
+| `a { display: block; }` | **en bloc** | Dans le menu, le fond jaune des liens prend **toute la largeur** |
+| `li { display: inline; }` | **en ligne** | Les liens du menu se suivent **sur une seule ligne**, comme des mots, et les puces disparaissent |
+| `h1 { display: inline; }` | **en ligne** | Le fond bleu du titre ne couvre plus que **son texte** |
+
+Après les quatre essais, supprimez aussi la règle de test.
+
+::: info display ne change pas le HTML
+Un `<strong>` reste un `<strong>` : seule sa boîte change de sorte.
+:::
+
+### Tâche 4.3 - Un lien en forme de bouton
 
 1. Dans votre page coup de cœur, donnez la classe `bouton` au lien `Retour à l'accueil` :
 
@@ -186,15 +227,24 @@ Il existe deux grandes sortes de boîtes :
 
    ![Le bouton Retour à l'accueil colle à la ligne Pour en savoir plus, juste au-dessus](/tp/html/tp6-bouton-en-ligne.png)
 
-   Un `<a>` est **en ligne** : il ignore les marges du haut et du bas. Ajoutez cette ligne à la règle :
+   Un `<a>` est **en ligne** : comme un mot, il ignore les marges du haut et du bas. Passez-le **en bloc**, en ajoutant cette ligne à la règle :
 
    ```css
-   display: inline-block;
+   display: block;
    ```
 
-   Le lien reste dans la ligne, mais il respecte maintenant son padding et ses marges, comme un bloc :
+   Le bouton se détache de la ligne du dessus. Mais, comme tout bloc, il prend **toute la largeur** :
 
-   ![Le bouton Retour à l'accueil, bien détaché de la ligne du dessus](/tp/html/tp6-bouton.png)
+   ![Le bouton Retour à l'accueil, détaché de la ligne du dessus, mais étiré sur toute la largeur de la page](/tp/html/tp6-bouton-bloc.png)
+
+4. Limitez sa largeur, comme pour les sections, puis centrez son texte :
+
+   ```css
+   max-width: 250px;
+   text-align: center;
+   ```
+
+   ![Le bouton Retour à l'accueil, détaché de la ligne du dessus, avec une largeur limitée et son texte centré](/tp/html/tp6-bouton.png)
 
 ::: tip Document de restitution - Question 3
 Complétez la **Question 3** : bloc ou en ligne ?
@@ -206,7 +256,7 @@ Faites une capture de votre page coup de cœur : les sections en cadres et le bo
 
 ---
 
-## Mission 4 - Zéro erreur partout
+## Mission 5 - Zéro erreur partout
 
 Passez `style.css` au validateur CSS du W3C, comme au TP 5, jusqu'au message **Félicitations ! Aucune erreur trouvée.** Repassez aussi votre page coup de cœur au validateur HTML, puis vérifiez les cinq pages dans le navigateur.
 
@@ -237,6 +287,10 @@ Beaucoup de sites commencent leur feuille de style par cette règle :
 ```
 
 Que désigne le sélecteur `*` ? Pourquoi cette règle évite-t-elle le piège de la Tâche 3.2 partout sur le site ?
+
+### Bonus 5 - Entre les deux
+
+`display` a une troisième valeur : `inline-block`. Sur votre bouton, remplacez `display: block;` par `display: inline-block;`, puis supprimez `max-width`. Qu'est-ce que le bouton garde d'un élément en ligne ? Et d'un bloc ?
 
 ---
 

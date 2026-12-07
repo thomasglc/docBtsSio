@@ -118,12 +118,12 @@ Dans la media query, remplacez la règle de test `body` par quatre règles. La p
 | `h1` | Un titre de 28 pixels |
 | `header` | Le logo **au-dessus** du menu |
 | `nav ul` | Des liens **au milieu**, qui passent **à la ligne**, sans `gap` |
-| `nav a` | Des liens assez grands pour le **doigt** : `display: inline-block;` et `padding: 12px;` |
+| `nav a` | Des liens assez grands pour le **doigt** : en bloc, avec un `padding` de 12 pixels |
 
 ![Sur un téléphone, le logo est au-dessus du menu, et les liens centrés tiennent sur plusieurs lignes](/tp/html/tp9-entete.png)
 
 ::: details Un indice
-Passez l'en-tête **en colonne** : il est déjà en `display: flex`, inutile de répéter cette ligne. Pour les liens, relisez l'aide-mémoire du TP 7.
+Passez l'en-tête **en colonne** : il est déjà en `display: flex`, inutile de répéter cette ligne. Pour `nav ul`, relisez l'aide-mémoire du TP 7. Pour `nav a`, pensez au bouton du TP 6 : un lien en ligne ne repousse pas ses voisins.
 :::
 
 ---
