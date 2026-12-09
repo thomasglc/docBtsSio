@@ -308,5 +308,5 @@ Déposez votre **document de restitution au format PDF** sur Moodle avant la fin
 :::
 
 ::: info La suite
-Gardez votre dossier `mediatheque`. Au prochain TP, vous recevrez une **maquette** de la page d'accueil : un en-tête, une bannière, deux colonnes et un pied de page. À vous de la reproduire !
+Gardez votre dossier `mediatheque` : vous y aurez droit au contrôle. Au prochain TP, vous vous entraînerez à reproduire une **maquette**, seul, en 1 h 30, comme le jour du contrôle.
 :::

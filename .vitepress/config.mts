@@ -85,6 +85,7 @@ export default withMermaid ({
                   { text: '5 - Premiers pas en CSS', link: '/tp/html/5-premiers-pas-css.md' },
                   { text: '6 - Le modèle de boîte', link: '/tp/html/6-modele-de-boite.md' },
                   { text: '7 - Mise en page avec Flexbox', link: '/tp/html/7-flexbox.md' },
+                  { text: '8 - Entraînement au contrôle', link: '/tp/html/8-entrainement.md' },
                   // { text: '8 - Mise en page d\'une page complète', link: '/tp/html/8-page-complete.md' },
                   // { text: '9 - Responsive design', link: '/tp/html/9-responsive.md' },
                 ]
